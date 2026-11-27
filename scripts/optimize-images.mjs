@@ -146,32 +146,22 @@ await sharp(path.join(SRC, ABOUT_SRC))
   .toFile(path.join(OUT_BRAND, "about.webp"));
 console.log("✓ hero / about");
 
-// ---------- Open Graph (1200x630) ----------
+// ---------- Open Graph (1200x630 JPEG, WhatsApp < 300KB limiti için) ----------
 const ogPhoto = await sharp(path.join(SRC, HERO_SRC))
-  .extract({ left: 0, top: 720, width: 2000, height: 1280 })
-  .resize(600, 630, { fit: "cover", position: "left" })
+  .resize(620, 630, { fit: "cover", position: "center" })
   .toBuffer();
-const ogLogo = await sharp(logoLight).resize({ width: 380 }).toBuffer();
+const ogLogo = await sharp(logoLight).resize({ width: 360 }).toBuffer();
 const ogText = Buffer.from(
-  `<svg width="600" height="160"><text x="70" y="60" font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#EFE6DA">Toptan Sipariş</text><text x="70" y="110" font-family="Arial, sans-serif" font-size="26" fill="#EFE6DA" opacity="0.85">Kafe · Otel · Ofis · Mağaza</text></svg>`
+  `<svg width="580" height="160"><text x="64" y="60" font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#EFE6DA">Toptan Sipariş</text><text x="64" y="110" font-family="Arial, sans-serif" font-size="25" fill="#EFE6DA" opacity="0.88">Kafe · Otel · Ofis · Mağaza</text></svg>`
 );
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: BORDO } })
   .composite([
-    { input: ogLogo, left: 70, top: 150 },
+    { input: ogLogo, left: 64, top: 150 },
     { input: ogText, left: 0, top: 400 },
-    { input: ogPhoto, left: 600, top: 0 },
+    { input: ogPhoto, left: 580, top: 0 },
   ])
-  .png()
-  .toFile(path.join(APP, "opengraph-image.png"));
-console.log("✓ opengraph-image");
+  .jpeg({ quality: 80, progressive: true, mozjpeg: true })
+  .toFile(path.join(ROOT, "public", "og-image.jpg"));
+console.log("✓ og-image.jpg");
 
-// ---------- Renk örnekleme (bilgi amaçlı) ----------
-async function sample(file, left, top) {
-  const { data } = await sharp(file).extract({ left, top, width: 20, height: 20 }).resize(1, 1).raw().toBuffer({ resolveWithObject: true });
-  return "#" + [data[0], data[1], data[2]].map((v) => v.toString(16).padStart(2, "0")).join("");
-}
-console.log("Renk örnekleri:", {
-  logoBordo: await sample(path.join(SRC, LOGO_SRC), 500, 410),
-  bordoDuvar: await sample(path.join(SRC, HERO_SRC), 1700, 1000),
-  krem: await sample(path.join(SRC, HERO_SRC), 1500, 1850),
-});
+console.log("✓ tamamlandı");
