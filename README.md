@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AIO Coffee — Toptan Sipariş Web Sitesi
 
-## Getting Started
+Kafe, otel, ofis ve mağazalar için **AIO (All in One) Coffee** toptan sipariş sitesi.
+Ödeme yok, üyelik yok, veritabanı yok: müşteriler ürünleri 5'li paketler (kahvede kg) hâlinde sepete ekler ve hazır mesajı tek dokunuşla markanın WhatsApp hattına gönderir.
 
-First, run the development server:
+## Teknoloji
+
+- **Next.js (App Router)** + **TypeScript** + **Tailwind CSS v4**
+- Statik ürün kataloğu (`data/products.ts`)
+- Sepet ve müşteri bilgisi: React Context + `localStorage` (sayfa yenilenince kaybolmaz)
+- Optimize edilmiş WebP görseller (`public/products/`), AIO logosu (`public/logo.png`), favicon ve Open Graph
+
+---
+
+## Kurulum (Yerel Çalıştırma)
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+`.env.local` içine gerçek WhatsApp numarasını yazın (uluslararası format, başında `+` olmadan):
+
+```env
+NEXT_PUBLIC_WHATSAPP_NUMBER=905321234567
+NEXT_PUBLIC_SITE_URL=https://alanadiniz.com
+```
+
+Geliştirme sunucusu:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tarayıcıda `http://localhost:3000` adresini açın.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Fiyatları Nasıl Değiştiririm?
 
-## Learn More
+Tüm fiyatlandırma mantığı **iki dosyadan** yönetilir; sitede yalnızca toptan fiyat görünür (perakende fiyat gizlidir).
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Genel Toptan Oranı ve İşletme Ayarları — `config.ts`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```ts
+WHOLESALE_RATIO: 0.36,     // varsayılan oran: 5'in katına yuvarla(perakende × oran)
+CATEGORY_WHOLESALE_RATIO: {
+  cookie: 0.36,            // 70–110 TL/adet
+  tatli: 0.42,             // 40–105 TL/adet
+  sandvic: 0.55,           // 85–165 TL/adet
+},
+PACK_SIZE: 5,              // cookie / tatlı / sandviç paket adedi
+COFFEE_STEP_KG: 1,         // kahve paket adımı (kg)
+MIN_ORDER_TL: 2000,        // minimum sipariş tutarı (TL)
+PRICES_INCLUDE_VAT: false, // false → "Fiyatlara KDV dahil değildir."
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Oranları değiştirdiğinizde `wholesaleOverride` tanımlı olmayan tüm ürünlerin toptan fiyatı otomatik güncellenir.
+- `PRICES_INCLUDE_VAT` değerini `true` yaparsanız sitedeki tüm KDV bildirimleri **"Fiyatlara KDV dahildir."** olur.
 
-## Deploy on Vercel
+### 2. Ürün Bazlı Fiyat veya Yeni Ürün — `data/products.ts`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```ts
+{
+  sku: "10017",
+  slug: "red-velvet-cookie",
+  name: "Red Velvet Cookie",
+  category: "cookie",
+  retailPrice: 295,          // perakende (sitede gösterilmez)
+  wholesaleOverride: 180,    // opsiyonel: oranı ezer, adet başı (kahvede kg başı) toptan fiyat
+  description: "",           // opsiyonel kısa açıklama
+  image: img("red-velvet-cookie"),
+  note: "",                  // opsiyonel iç not (sitede gösterilmez)
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Kahve örneği (`aio-kahve`): `wholesaleOverride: 1050` tanımlı olduğu için 1 kg toptan fiyatı sabit `1.050 TL`'dir.
+- Yeni ürün eklemek için ilgili kategoriye yeni bir obje eklemeniz yeterlidir.
+
+### 3. Yeni Ürün Görseli Ekleme
+
+1. Orijinal görseli `assets-source/` klasörüne koyun.
+2. `scripts/optimize-images.mjs` içindeki `PRODUCT_IMAGES` listesine `{ slug: "urun-slug", src: "..." }` satırını ekleyin.
+3. Çalıştırın:
+   ```bash
+   npm run images
+   ```
+   Görsel otomatik olarak 1000px WebP'ye dönüştürülüp `public/products/<slug>.webp` olarak kaydedilir.
+4. `data/products.ts` içindeki ürüne `image: img("urun-slug")` ekleyin. Görsel eklenmezse marka renkli logolu placeholder gösterilir.
+
+### 4. Metinleri Değiştirme
+
+Sitedeki tüm Türkçe başlıklar, açıklamalar, SSS ve satış koşulları tek dosyadadır: `data/texts.ts`.
+
+---
+
+## Vercel'de Ücretsiz Yayınlama
+
+1. Projeyi GitHub / GitLab / Bitbucket deposuna gönderin (`assets-source/` `.gitignore` içindedir, depoya gereksiz büyük dosya girmez; optimize edilmiş `public/products/*.webp` dosyaları dahildir).
+2. [vercel.com](https://vercel.com) → **Add New → Project** → deponuzu seçin.
+3. **Environment Variables** bölümüne ekleyin:
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER` = `905XXXXXXXXX` (başında `+` olmadan)
+   - `NEXT_PUBLIC_SITE_URL` = `https://siteniz.vercel.app` (veya özel alan adınız)
+4. **Deploy** butonuna basın. Next.js otomatik algılanır ve statik olarak yayınlanır.
+
+---
+
+## Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `npm run dev` | Yerel geliştirme sunucusu |
+| `npm run build` | Üretim derlemesi ve tip kontrolü |
+| `npm run start` | Derlenmiş uygulamayı çalıştırır |
+| `npm run lint` | ESLint kontrolü |
+| `npm run images` | `assets-source/` görsellerini WebP olarak `public/` altına işler |

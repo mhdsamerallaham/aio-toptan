@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# orijinal (büyük) kaynak görseller — public/ altina optimize edilmis halleri girer
+/assets-source/
+!.env.example
