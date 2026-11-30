@@ -1,29 +1,27 @@
 import { config } from "@/config";
-import { products as rawProducts, type Category, type ProductInput } from "@/data/products";
+import { prices } from "@/data/prices";
+import { products as rawProducts, type Category, type ProductInput, type Unit } from "@/data/products";
 
-export type Unit = "adet" | "kg";
+export type { Unit };
 
 export interface Product extends ProductInput {
-  /** Toptan birim fiyat (adet başı; kahvede kg başı) */
+  /** Toptan birim fiyat (adet/kalıp/kg/lt başı) — data/prices.ts'den gelir */
   wholesalePrice: number;
   unit: Unit;
-  /** Bir paketteki miktar (5 adet / COFFEE_STEP_KG kg) */
+  /** Bir paketteki miktar (varsayılan 5 adet / 1 kg; ürüne göre 8'li, 5 lt, 1 kalıp olabilir) */
   step: number;
-  /** Bir paketin fiyatı = wholesalePrice × step */
+  /** Bir paketin tam fiyatı = wholesalePrice × step (yuvarlama yok) */
   packPrice: number;
-  /** "5'li paket" / "1 kg paket" */
+  /** "5'li paket" / "8'li paket" / "8 dilimli kalıp" / "5 lt paket" */
   packLabel: string;
 }
 
-/** 5'in en yakın katına yuvarlar (182,9 → 185) */
-export function roundTo5(n: number): number {
-  return Math.round(n / 5) * 5;
-}
-
 export function getWholesalePrice(p: ProductInput): number {
-  if (p.wholesaleOverride !== undefined) return p.wholesaleOverride;
-  const ratio = config.CATEGORY_WHOLESALE_RATIO[p.category] ?? config.WHOLESALE_RATIO;
-  return roundTo5(p.retailPrice * ratio);
+  const price = prices[p.slug];
+  if (price === undefined) {
+    throw new Error(`Fiyat bulunamadı: "${p.slug}" için data/prices.ts dosyasına fiyat ekleyin.`);
+  }
+  return price;
 }
 
 /** Türkçe sayı eki: 5'li, 6'lı, 3'lü, 10'lu ... */
@@ -48,15 +46,21 @@ export function formatTL(n: number): string {
 
 function enrich(p: ProductInput): Product {
   const isCoffee = p.category === "kahve";
-  const step = isCoffee ? config.COFFEE_STEP_KG : config.PACK_SIZE;
+  const unit: Unit = p.unit ?? (isCoffee ? "kg" : "adet");
+  const step = p.step ?? (unit === "kg" ? config.COFFEE_STEP_KG : config.PACK_SIZE);
   const wholesalePrice = getWholesalePrice(p);
+  const packLabel =
+    p.packLabel ??
+    (unit === "kg" || unit === "lt"
+      ? `${formatNumber(step)} ${unit} paket`
+      : `${step}'${countSuffix(step)} paket`);
   return {
     ...p,
     wholesalePrice,
-    unit: isCoffee ? "kg" : "adet",
+    unit,
     step,
     packPrice: Math.round(wholesalePrice * step * 100) / 100,
-    packLabel: isCoffee ? `${formatNumber(step)} kg paket` : `${step}'${countSuffix(step)} paket`,
+    packLabel,
   };
 }
 

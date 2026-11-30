@@ -17,7 +17,7 @@ export const categoryLabels: Record<Category, string> = {
   cookie: "Cookie",
   tatli: "Tatlı",
   sandvic: "Sandviç",
-  kahve: "Kahve",
+  kahve: "Kahve & İçecek",
 };
 
 export const t = {
@@ -58,9 +58,9 @@ export const t = {
     subtitle: "İşletmenizin vitrinine uygun ürünleri seçin.",
     items: {
       cookie: "El yapımı, dolgun cookie çeşitleri",
-      tatli: "Brownie, fit top ve pasta dilimleri",
+      tatli: "Kruvasan, cheesecake, brownie, cup ve pasta çeşitleri",
       sandvic: "Kruvasan, ciabatta, bagel ve daha fazlası",
-      kahve: "AIO kahvesi, kg bazında",
+      kahve: "AIO kahvesi (kg) ve ev yapımı limonata",
     } satisfies Record<Category, string>,
     cta: "Ürünleri gör",
   },
@@ -128,7 +128,12 @@ export const t = {
     searchLabel: "Ürün ara",
     searchPlaceholder: "Ürün ara (ör. lotus, kruvasan)",
     empty: "Aramanıza uygun ürün bulunamadı.",
-    unitPrice: (unit: string) => (unit === "kg" ? "kg fiyatı" : "Adet fiyatı"),
+    unitPrice: (unit: string) => {
+      if (unit === "kg") return "kg fiyatı";
+      if (unit === "lt") return "Litre fiyatı";
+      if (unit === "kalıp") return "Kalıp fiyatı";
+      return "Adet fiyatı";
+    },
     packPrice: "Paket fiyatı",
     add: "Sepete ekle",
     increase: (name: string) => `${name} paket sayısını artır`,

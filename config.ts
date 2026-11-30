@@ -1,9 +1,10 @@
 /**
  * AIO Coffee Toptan — site ayarları
  * ------------------------------------------------------------------
- * Fiyat oranı, minimum sipariş, KDV bilgisi gibi işletme kararları
- * yalnızca bu dosyadan değiştirilir. Ürün listesi ve perakende fiyatlar
- * için: data/products.ts
+ * Minimum sipariş, paket adedi, KDV bilgisi gibi işletme ayarları
+ * bu dosyadan değiştirilir.
+ * Ürün listesi: data/products.ts
+ * Toptan fiyat listesi: data/prices.ts
  */
 
 export const config = {
@@ -21,25 +22,6 @@ export const config = {
    * .env.local veya Vercel'de NEXT_PUBLIC_WHATSAPP_NUMBER ile ezilebilir.
    */
   WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "905394611684",
-
-  /**
-   * Varsayılan toptan oran: yuvarla5(perakende × oran)
-   * Kategori bazlı oranlar aşağıda ayrıca ayarlanabilir; ürün bazlı
-   * data/products.ts içindeki `wholesaleOverride` her zaman en önceliklidir.
-   */
-  WHOLESALE_RATIO: 0.36,
-
-  /**
-   * İstanbul HoReCa / kafe tedarik piyasasına göre dengeli kategori oranları:
-   * - cookie (%36): klasik 70–75 TL, kuruyemişli/özel 95–110 TL
-   * - tatli (%42): Fit Top 40 TL, Brownie 90 TL, Mozaik Pasta 105 TL
-   * - sandvic (%55): Peynirli Simit 85 TL, gurme sandviçler 140 TL, dana füme/bacon 165 TL
-   */
-  CATEGORY_WHOLESALE_RATIO: {
-    cookie: 0.36,
-    tatli: 0.42,
-    sandvic: 0.55,
-  } as Partial<Record<"cookie" | "tatli" | "sandvic" | "kahve", number>>,
 
   /** Cookie / tatlı / sandviç kaç adetlik paketle satılıyor */
   PACK_SIZE: 5,

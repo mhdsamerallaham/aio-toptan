@@ -56,10 +56,21 @@ const PRODUCT_IMAGES = [
   { slug: "dana-fume-bagel-sandvici", src: "menü resimleri/Sandviçler/Dana Füme Bagel Sandviçi.png" },
   // Tatlı
   { slug: "brownie", src: "menü resimleri/Tatlılar/Brownie.png" },
+  { slug: "beyaz-cikolatali-brownie", src: "generated/beyaz-cikolatali-brownie.jpg" },
   { slug: "fistikli-fit-top", src: "menü resimleri/Tatlılar/Fıstıklı Fit Top.jpeg" },
   { slug: "mozaik-pasta", src: "menü resimleri/Tatlılar/Mozaik Pasta.jpeg" },
-  // Kahve (TAHMİNİ: 1 kg paket fotoğrafı yok, AIO bardak/fincan görseli kullanıldı)
+  { slug: "pismis-kruvasan", src: "generated/pismis-kruvasan.jpg" },
+  { slug: "pismis-cikolatali-kruvasan", src: "generated/pismis-cikolatali-kruvasan.jpg" },
+  { slug: "cikolatali-cilekli-kruvasan", src: "generated/cikolatali-cilekli-kruvasan.jpg" },
+  { slug: "cikolatali-muzlu-kruvasan", src: "generated/cikolatali-muzlu-kruvasan.jpg" },
+  { slug: "islak-kek-dilimi", src: "generated/islak-kek-dilimi.jpg" },
+  { slug: "cikolatali-cheesecake", src: "generated/cikolatali-cheesecake.jpg" },
+  { slug: "limonlu-cheesecake", src: "generated/limonlu-cheesecake.jpg" },
+  { slug: "lotuslu-cheesecake", src: "generated/lotuslu-cheesecake.jpg" },
+  { slug: "tiramisu-cup", src: "generated/tiramisu-cup.jpg" },
+  // Kahve & İçecek
   { slug: "aio-kahve", src: "menü resimleri/Brew Rituals/Filtre Kahve.png" },
+  { slug: "ev-yapimi-limonata", src: "generated/ev-yapimi-limonata.jpg" },
 ];
 
 const LOGO_SRC = "menü resimleri/logo.png";
